@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID-Networkers | Internal Debug Console</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'neon':      '#ff6600',
+                        'neon-dark': '#cc5200',
+                        'surface':   { 900: '#0a0a0a', 800: '#0d1117', 700: '#161b22', 600: '#1c2333' },
+                    },
+                    fontFamily: {
+                        mono:    ['JetBrains Mono', 'monospace'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: #0a0a0a;
+            background-image:
+                radial-gradient(ellipse at top, rgba(220,38,38,.06) 0%, transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(220,38,38,.03) 0%, transparent 50%);
+        }
+        .scanlines {
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(220,38,38,.012) 2px, rgba(220,38,38,.012) 4px);
+            pointer-events: none;
+            position: fixed; inset: 0; z-index: 50;
+        }
+        .glow-box   { box-shadow: 0 0 25px rgba(220,38,38,.10), inset 0 0 25px rgba(220,38,38,.03); }
+        .glow-border{ box-shadow: 0 0 12px rgba(220,38,38,.20); }
+        @keyframes blink { 50% { opacity: 0; } }
+        .cursor-blink::after { content: '█'; animation: blink 1s step-end infinite; color: #dc2626; }
+        @keyframes pulse-slow { 0%,100% { opacity: .6; } 50% { opacity: 1; } }
+        .pulse-slow { animation: pulse-slow 2s ease-in-out infinite; }
+        @keyframes warning-flash { 0%,100% { opacity: .7; } 50% { opacity: 1; } }
+        .warning-flash { animation: warning-flash 1.5s ease-in-out infinite; }
+        textarea:focus, input:focus { box-shadow: 0 0 20px rgba(220,38,38,.20); }
+    </style>
+</head>
+
+<body class="text-gray-300 min-h-screen flex flex-col">
+<div class="scanlines"></div>
+
+<!-- ─── Restricted-Access Banner ──────────────────────────────── -->
+<div class="bg-red-950/40 border-b border-red-900/40 py-2 warning-flash">
+    <p class="text-center text-[10px] text-red-400 font-bold tracking-[.3em] uppercase">
+        [!]&ensp;Internal Admin Debug Console&ensp;—&ensp;Authorized Personnel Only&ensp;[!]
+    </p>
+</div>
+
+<!-- ─── Navigation ─────────────────────────────────────────────── -->
+<nav class="border-b border-gray-800/70 bg-surface-800/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-red-600 rounded-md flex items-center justify-center shadow-lg shadow-red-600/20">
+                <span class="text-white font-extrabold text-sm font-display">!</span>
+            </div>
+            <div class="leading-tight">
+                <span class="font-display text-white text-sm tracking-widest">ID-NETWORKERS</span>
+                <span class="block text-[10px] text-red-400 tracking-wider">DEBUG CONSOLE — RESTRICTED ACCESS</span>
+            </div>
+        </div>
+        <a href="/" class="text-xs text-gray-500 hover:text-neon transition-colors group flex items-center gap-1.5">
+            <span class="group-hover:-translate-x-0.5 transition-transform">&larr;</span> Back to Main Panel
+        </a>
+    </div>
+</nav>
+
+<!-- ─── Main Content ───────────────────────────────────────────── -->
+<main class="flex-1 max-w-5xl w-full mx-auto px-6 py-14">
+    <div class="text-center mb-12">
+        <p class="text-red-500/50 text-xs font-display tracking-[.35em] uppercase mb-3">Internal Utility</p>
+        <h1 class="font-display text-3xl md:text-4xl font-black text-red-400 leading-tight">
+            NETWORK DIAGNOSTIC TOOL
+        </h1>
+        <p class="text-gray-500 text-sm max-w-md mx-auto mt-3 leading-relaxed">
+            Test network connectivity to any host. Sends 4 ICMP echo requests to the specified target.
+        </p>
+    </div>
+
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-surface-800 border border-gray-800 rounded-xl overflow-hidden glow-box">
+
+            <!-- Window chrome -->
+            <div class="bg-surface-700 border-b border-gray-800 px-5 py-3 flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-red-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-yellow-500/80"></span>
+                <span class="w-3 h-3 rounded-full bg-green-500/80"></span>
+                <span class="text-[11px] text-gray-500 ml-3 tracking-wide">network_diag.sh — root@command-center</span>
+            </div>
+
+            <!-- Body -->
+            <div class="p-6 md:p-8">
+                <h2 class="text-red-400 font-display text-base tracking-widest mb-1">&gt; PING UTILITY</h2>
+                <p class="text-gray-500 text-xs mb-6 leading-relaxed">
+                    Enter a target IP address or hostname to test connectivity.<br>
+                    The command <code class="text-red-400/60 bg-surface-700 px-1.5 py-0.5 rounded text-[11px]">ping -c 4 &lt;target&gt;</code> will be executed on the server.
+                </p>
+
+                <form action="/internal-debug-7788" method="post" class="space-y-5">
+                    <div>
+                        <label class="block text-[10px] text-gray-500 uppercase tracking-widest mb-2">
+                            Target Address
+                        </label>
+                        <div class="flex gap-3">
+                            <div class="flex-1 flex items-center bg-surface-900 border border-gray-700/70 rounded-lg overflow-hidden focus-within:border-red-500/70 transition-all">
+                                <span class="text-gray-600 text-sm pl-4 select-none">$</span>
+                                <input
+                                    name="target"
+                                    type="text"
+                                    autocomplete="off"
+                                    class="flex-1 bg-transparent py-3 px-2 pr-4 text-sm text-gray-200 focus:outline-none font-mono placeholder-gray-600"
+                                    placeholder="8.8.8.8"
+                                    value="{{ user_input }}"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                class="bg-red-600 hover:bg-red-700 text-white font-extrabold py-3 px-7 rounded-lg transition-all text-sm tracking-widest font-display cursor-pointer whitespace-nowrap"
+                            >
+                                EXEC
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                {% if ping_result is not none %}
+                <!-- ── Terminal output ── -->
+                <div class="mt-8">
+                    <label class="block text-[10px] text-gray-500 uppercase tracking-widest mb-2">
+                        <span class="text-green-400">&bull;</span> Terminal Output
+                    </label>
+                    <div class="bg-black border border-gray-800 rounded-lg p-5 max-h-[28rem] overflow-y-auto glow-border">
+                        <pre class="text-xs text-green-400 whitespace-pre-wrap break-all font-mono leading-relaxed">{{ ping_result }}</pre>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Access-level notice -->
+        <div class="mt-5 bg-red-950/20 border border-red-900/20 rounded-lg p-4 text-center">
+            <p class="text-[11px] text-gray-600 leading-relaxed">
+                <span class="text-red-500/40">[!]</span>
+                This debug utility runs commands with <span class="text-red-400/60">elevated privileges</span>.
+                All activity is logged and monitored.
+            </p>
+        </div>
+    </div>
+</main>
+
+<!-- ─── Footer ─────────────────────────────────────────────────── -->
+<footer class="border-t border-gray-800/40 py-5">
+    <div class="max-w-5xl mx-auto px-6 flex items-center justify-between text-[10px] text-gray-600">
+        <span>© 2026 ID-Networkers Training Labs</span>
+        <span class="cursor-blink">Debug Console v7788</span>
+    </div>
+</footer>
+</body>
+</html>

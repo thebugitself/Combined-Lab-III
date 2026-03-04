@@ -1,0 +1,15 @@
+# ─────────────────────────────────────────────────────────────
+#  ID-Networkers Combined Lab 3 — The Command Center
+# ─────────────────────────────────────────────────────────────
+version: "3.9"
+
+services:
+  lab:
+    build: .
+    container_name: idn-combined-lab-03
+    ports:
+      - "8000:8000"
+    environment:
+      - INTERNAL_DEBUG_URL=/internal-debug-7788
+      - APP_SECRET_KEY=n3tw0rk3rs-s3cr3t-k3y-2026
+    restart: unless-stopped
